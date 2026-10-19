@@ -3,203 +3,496 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>纯前端安全工具箱</title>
+    <title>纯前端安全工具箱 Pro</title>
     <style>
         :root {
             --primary-color: #2563eb;
             --primary-hover: #1d4ed8;
-            --bg-color: #f0f6ff;
+            --bg-color: #f8fafc;
             --card-bg: #ffffff;
-            --text-color: #1e293b;
+            --text-color: #0f172a;
             --text-secondary: #64748b;
-            --border-color: #dbeafe;
+            --border-color: #e2e8f0;
             --input-bg: #ffffff;
-            --pwd-strength-strong: #34c759;
-            --pwd-strength-very-strong: #00c7be;
-            --pwd-color-number: #ff9500;
-            --pwd-color-symbol: #af52de;
-            --pwd-history-hover: rgba(37, 99, 235, 0.08);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --pwd-strength-strong: #10b981;
+            --pwd-strength-very-strong: #059669;
+            --pwd-color-number: #f59e0b;
+            --pwd-color-symbol: #8b5cf6;
             --info-bg: #eff6ff;
             --info-border: #bfdbfe;
             --info-text: #1e40af;
             --warn-bg: #fffbeb;
             --warn-border: #fde68a;
             --warn-text: #92400e;
+            --toast-bg: #1e293b;
+            --toast-text: #ffffff;
         }
         [data-theme="dark"] {
-            --bg-color: #0f172a; --card-bg: #1e293b; --text-color: #f1f5f9;
-            --text-secondary: #94a3b8; --border-color: #334155; --input-bg: #334155;
-            --primary-color: #3b82f6; --primary-hover: #60a5fa;
-            --info-bg: #1e3a5f; --info-border: #2563eb; --info-text: #93c5fd;
-            --warn-bg: #422006; --warn-border: #78350f; --warn-text: #fde68a;
+            --bg-color: #0f172a; 
+            --card-bg: #1e293b; 
+            --text-color: #f1f5f9;
+            --text-secondary: #94a3b8; 
+            --border-color: #334155; 
+            --input-bg: #334155;
+            --primary-color: #60a5fa; 
+            --primary-hover: #93c5fd;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --info-bg: #172554; 
+            --info-border: #1e3a8a; 
+            --info-text: #dbeafe;
+            --warn-bg: #451a03; 
+            --warn-border: #78350f; 
+            --warn-text: #fef3c7;
+            --toast-bg: #f8fafc;
+            --toast-text: #0f172a;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background .3s, color .3s; }
-        .app-container { display: flex; width: 1600px; height: 900px; max-width: 100%; max-height: 100vh; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 25px -5px rgba(37,99,235,.08); overflow: hidden; }
-        .sidebar { width: 280px; background: rgba(248,250,252,.5); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 28px 0; flex-shrink: 0; }
-        [data-theme="dark"] .sidebar { background: rgba(15,23,42,.5); }
-        .sidebar-title { font-size: 12px; font-weight: 700; color: var(--primary-color); padding: 0 28px 16px; text-transform: uppercase; letter-spacing: .5px; }
-        .menu-category { margin-bottom: 24px; }
-        .menu-header { font-size: 14px; font-weight: 600; color: #1e3a8a; padding: 8px 28px; display: flex; align-items: center; gap: 8px; }
-        [data-theme="dark"] .menu-header { color: #93c5fd; }
-        .menu-item { display: flex; align-items: center; padding: 10px 28px 10px 48px; font-size: 14px; color: var(--text-secondary); cursor: pointer; transition: all .15s; }
-        .menu-item::before { content: "-"; margin-right: 8px; color: #93c5fd; }
-        .menu-item:hover { color: var(--primary-color); background: rgba(37,99,235,.05); }
-        .menu-item.active { color: var(--primary-color); font-weight: 600; background: rgba(37,99,235,.1); border-right: 3px solid var(--primary-color); }
-        .menu-item.active::before { color: var(--primary-color); }
-        .main-content { flex: 1; padding: 36px 48px; overflow-y: auto; display: flex; flex-direction: column; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .privacy-banner { display: inline-flex; align-items: center; gap: 6px; background: rgba(37,99,235,.1); color: var(--primary-color); border: 1px solid rgba(37,99,235,.2); font-size: 13px; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
-        .theme-toggle { background: none; border: 1px solid var(--border-color); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--text-color); }
-        .theme-toggle:hover { background: rgba(0,0,0,.05); }
-        [data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,.1); }
-        .card-title { font-size: 20px; font-weight: 600; color: #1e3a8a; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; }
-        [data-theme="dark"] .card-title { color: #93c5fd; }
-        .tool-panel { display: none; animation: fadeIn .3s ease; }
-        .tool-panel.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .form-group { margin-top: 18px; }
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        label { font-size: 14px; font-weight: 600; color: #1e40af; }
-        [data-theme="dark"] label { color: #93c5fd; }
-        .btn-copy { font-size: 12px; padding: 4px 10px; background: rgba(37,99,235,.1); color: var(--primary-color); border: 1px solid rgba(37,99,235,.2); border-radius: 4px; cursor: pointer; font-weight: 500; }
-        .btn-copy:hover { background: rgba(37,99,235,.2); }
-        input, textarea { width: 100%; padding: 12px; font-size: 14px; border: 1px solid var(--border-color); border-radius: 8px; outline: none; font-family: inherit; background: var(--input-bg); color: var(--text-color); transition: border-color .2s; }
-        input:focus, textarea:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
-        textarea { resize: vertical; font-family: 'Courier New', monospace; }
-        .btn-group { display: flex; gap: 14px; margin-top: 24px; }
-        .btn-action { border: none; cursor: pointer; font-weight: 600; padding: 12px; font-size: 14px; border-radius: 8px; transition: all .2s; width: 100%; }
-        .btn-primary { background: var(--primary-color); color: #fff; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-secondary { background: #3b82f6; color: #fff; }
-        .btn-secondary:hover { background: #2563eb; }
-        .btn-outline { background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); }
-        .btn-outline:hover { background: rgba(37,99,235,.08); }
-        .res-box { margin-top: 20px; background: rgba(248,250,252,.5); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); word-break: break-all; }
-        [data-theme="dark"] .res-box { background: rgba(30,41,59,.5); }
-        code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--text-color); white-space: pre-wrap; }
-        .info-box { padding: 12px 16px; border-radius: 8px; font-size: 13px; line-height: 1.6; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 8px; }
-        .info-box.blue { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
-        .info-box.yellow { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
-        .info-box .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
-        .error-msg { color: #ef4444; font-size: 13px; font-weight: 500; margin-top: 10px; display: none; background: rgba(239,68,68,.1); padding: 10px; border-radius: 6px; border: 1px solid rgba(239,68,68,.2); }
-        .key-display { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: 'Courier New', monospace; font-size: 12px; word-break: break-all; max-height: 120px; overflow-y: auto; color: var(--text-secondary); margin-top: 6px; position: relative; }
-        .rsa-section { border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; margin-top: 18px; }
-        .rsa-section-title { font-size: 15px; font-weight: 600; color: var(--primary-color); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-color); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+            transition: background .3s, color .3s; 
+        }
         
-        /* Password Generator Styles */
-        .pwd-setting-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
-        .pwd-label-text { font-size: 15px; color: var(--text-secondary); width: 40px; }
-        .pwd-slider-container { flex-grow: 1; margin: 0 15px; display: flex; align-items: center; }
-        input[type=range].pwd-range { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range].pwd-range::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--primary-color); cursor: pointer; margin-top: -8px; box-shadow: 0 2px 6px rgba(37,99,235,.3); }
-        input[type=range].pwd-range::-webkit-slider-runnable-track { width: 100%; height: 4px; background: var(--border-color); border-radius: 2px; }
-        .pwd-length-display { font-size: 16px; font-weight: 500; width: 30px; text-align: right; color: var(--primary-color); }
-        .pwd-toggles-container { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-        .pwd-toggle-wrapper { display: flex; align-items: center; cursor: pointer; padding: 10px 14px; border-radius: 8px; user-select: none; flex: 1; min-width: 120px; border: 1px solid var(--border-color); background: var(--input-bg); }
+        /* Layout */
+        .app-container { 
+            display: flex; 
+            width: 100%;
+            max-width: 1400px; 
+            height: 85vh; 
+            min-height: 600px;
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            border: 1px solid var(--border-color); 
+            box-shadow: var(--shadow-md); 
+            overflow: hidden; 
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar { 
+            width: 260px; 
+            background: rgba(248,250,252,.4); 
+            border-right: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 24px 0; 
+            flex-shrink: 0; 
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+        [data-theme="dark"] .sidebar { background: rgba(15,23,42,.6); }
+        
+        .sidebar-header { padding: 0 24px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+        .sidebar-title { font-size: 18px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
+        
+        .menu-category { margin-bottom: 16px; }
+        .menu-header { 
+            font-size: 12px; 
+            font-weight: 700; 
+            color: var(--text-secondary); 
+            padding: 8px 24px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            opacity: 0.8;
+        }
+        .menu-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 10px 24px; 
+            font-size: 14px; 
+            color: var(--text-secondary); 
+            cursor: pointer; 
+            transition: all .2s; 
+            border-left: 3px solid transparent;
+            font-weight: 500;
+        }
+        .menu-item:hover { 
+            color: var(--primary-color); 
+            background: rgba(37,99,235,.05); 
+        }
+        .menu-item.active { 
+            color: var(--primary-color); 
+            background: rgba(37,99,235,.1); 
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+        .menu-icon { margin-right: 10px; font-size: 16px; width: 20px; text-align: center; }
+
+        /* Main Content */
+        .main-content { 
+            flex: 1; 
+            padding: 32px 40px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative;
+        }
+        
+        /* Top Bar */
+        .top-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 24px; 
+        }
+        .privacy-banner { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            background: var(--info-bg); 
+            color: var(--info-text); 
+            border: 1px solid var(--info-border); 
+            font-size: 13px; 
+            padding: 8px 16px; 
+            border-radius: 20px; 
+            font-weight: 600; 
+        }
+        .theme-toggle { 
+            background: var(--input-bg); 
+            border: 1px solid var(--border-color); 
+            font-size: 18px; 
+            cursor: pointer; 
+            padding: 8px; 
+            border-radius: 50%; 
+            width: 40px; 
+            height: 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: var(--text-color); 
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-toggle:hover { transform: scale(1.05); border-color: var(--primary-color); }
+
+        /* Panels */
+        .card-title { 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: var(--text-color); 
+            margin-bottom: 24px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tool-panel { display: none; animation: fadeIn .3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tool-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Forms */
+        .form-group { margin-top: 20px; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        label { font-size: 14px; font-weight: 600; color: var(--text-color); }
+        
+        .btn-copy { 
+            font-size: 12px; 
+            padding: 4px 12px; 
+            background: transparent; 
+            color: var(--primary-color); 
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 500; 
+            transition: all 0.2s;
+        }
+        .btn-copy:hover { background: rgba(37,99,235,.1); border-color: var(--primary-color); }
+        
+        input, textarea { 
+            width: 100%; 
+            padding: 12px 16px; 
+            font-size: 14px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            font-family: inherit; 
+            background: var(--input-bg); 
+            color: var(--text-color); 
+            transition: border-color .2s, box-shadow .2s; 
+        }
+        input:focus, textarea:focus { 
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 3px rgba(37,99,235,.15); 
+        }
+        /* 文本域自适应样式：初始有合理高度，允许上下拉伸，内容多时自动撑高 */
+        textarea { 
+            resize: vertical; 
+            font-family: 'JetBrains Mono', 'Courier New', monospace; 
+            line-height: 1.5; 
+            min-height: 100px;
+            overflow-y: hidden;
+        }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 12px; margin-top: 24px; }
+        .btn-action { 
+            border: none; 
+            cursor: pointer; 
+            font-weight: 600; 
+            padding: 12px 24px; 
+            font-size: 14px; 
+            border-radius: 8px; 
+            transition: all .2s; 
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--primary-color); color: #fff; box-shadow: 0 2px 4px rgba(37,99,235,.2); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        
+        .btn-secondary { background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { border-color: var(--primary-color); color: var(--primary-color); }
+
+        /* Results & Info */
+        .res-box { 
+            margin-top: 24px; 
+            background: var(--bg-color); 
+            padding: 20px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color); 
+            word-break: break-all; 
+            position: relative;
+        }
+        code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 13px; color: var(--text-color); white-space: pre-wrap; display: block; }
+        
+        .info-box { 
+            padding: 16px; 
+            border-radius: 8px; 
+            font-size: 13px; 
+            line-height: 1.6; 
+            margin-bottom: 24px; 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 12px; 
+        }
+        .info-box.blue { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
+        .info-box .icon { font-size: 18px; flex-shrink: 0; }
+
+        .error-msg { 
+            color: #ef4444; 
+            font-size: 13px; 
+            margin-top: 12px; 
+            display: none; 
+            background: rgba(239,68,68,.1); 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px solid rgba(239,68,68,.2); 
+        }
+
+        /* RSA Specific */
+        .key-display { 
+            background: var(--input-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            padding: 12px; 
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 12px; 
+            word-break: break-all; 
+            max-height: 100px; 
+            overflow-y: auto; 
+            color: var(--text-secondary); 
+            margin-top: 8px; 
+            white-space: pre-wrap;
+        }
+        .rsa-section { 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            padding: 24px; 
+            margin-top: 24px; 
+            background: rgba(255,255,255,0.02);
+        }
+        .rsa-section-title { font-size: 16px; font-weight: 600; color: var(--primary-color); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        /* Password Generator */
+        .pwd-setting-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; background: var(--bg-color); padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); }
+        .pwd-slider-container { flex-grow: 1; margin: 0 20px; }
+        input[type=range].pwd-range { -webkit-appearance: none; width: 100%; height: 6px; background: var(--border-color); border-radius: 3px; outline: none; }
+        input[type=range].pwd-range::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--primary-color); cursor: pointer; box-shadow: 0 2px 6px rgba(37,99,235,.3); transition: transform 0.1s; }
+        input[type=range].pwd-range::-webkit-slider-thumb:hover { transform: scale(1.1); }
+        
+        .pwd-toggles-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .pwd-toggle-wrapper { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            cursor: pointer; 
+            padding: 12px 16px; 
+            border-radius: 8px; 
+            user-select: none; 
+            border: 1px solid var(--border-color); 
+            background: var(--input-bg); 
+            transition: all 0.2s;
+        }
         .pwd-toggle-wrapper:hover { border-color: var(--primary-color); background: rgba(37,99,235,.05); }
-        .pwd-toggle-label { font-size: 14px; margin-right: auto; color: var(--text-color); pointer-events: none; font-weight: 500; }
-        .pwd-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; margin-left: 10px; pointer-events: none; }
-        .pwd-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-        .pwd-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border-color); transition: .3s; border-radius: 22px; }
-        .pwd-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 2px; bottom: 2px; background: white; transition: .3s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+        .pwd-switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+        .pwd-switch input { opacity: 0; width: 0; height: 0; }
+        .pwd-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border-color); transition: .3s; border-radius: 20px; }
+        .pwd-slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: white; transition: .3s; border-radius: 50%; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
         .pwd-switch input:checked + .pwd-slider { background: var(--primary-color); }
-        .pwd-switch input:checked + .pwd-slider:before { transform: translateX(18px); }
-        .pwd-result-label { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; display: block; font-weight: 600; }
-        .pwd-output-box { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; text-align: center; font-size: 24px; letter-spacing: 1px; font-family: 'Courier New', monospace; color: var(--text-color); word-break: break-all; min-height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; line-height: 1.4; transition: transform .2s, border-color .2s; }
-        .pwd-output-box.pulse { animation: pulse .3s ease; border-color: var(--primary-color); }
-        @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.02)} 100%{transform:scale(1)} }
+        .pwd-switch input:checked + .pwd-slider:before { transform: translateX(16px); }
+
+        .pwd-output-box { 
+            background: var(--input-bg); 
+            border: 2px solid var(--border-color); 
+            border-radius: 12px; 
+            padding: 24px; 
+            text-align: center; 
+            font-size: 28px; 
+            letter-spacing: 2px; 
+            font-family: 'JetBrains Mono', monospace; 
+            color: var(--text-color); 
+            word-break: break-all; 
+            min-height: 80px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 20px; 
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .pwd-output-box.pulse { border-color: var(--primary-color); transform: scale(1.01); box-shadow: 0 0 15px rgba(37,99,235,.15); }
         .pwd-output-box .char-upper { color: var(--primary-color); font-weight: 700; }
         .pwd-output-box .char-number { color: var(--pwd-color-number); font-weight: 600; }
         .pwd-output-box .char-symbol { color: var(--pwd-color-symbol); font-weight: 600; }
-        .pwd-strength-container { margin-bottom: 25px; }
-        .pwd-strength-bar-bg { height: 4px; background: var(--border-color); border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
-        .pwd-strength-bar { height: 100%; width: 0; border-radius: 2px; transition: width .4s, background-color .4s; }
-        .pwd-strength-text { font-size: 12px; color: var(--text-secondary); text-align: right; font-weight: 500; }
-        .pwd-btn-group { display: flex; gap: 15px; margin-bottom: 20px; }
-        .pwd-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
-        .pwd-btn-refresh { background: var(--input-bg); color: var(--primary-color); border: 1px solid var(--border-color); }
-        .pwd-btn-refresh:hover { background: rgba(37,99,235,.05); border-color: var(--primary-color); }
-        .pwd-btn-copy { background: var(--primary-color); color: white; }
-        .pwd-btn-copy:hover { background: var(--primary-hover); }
-        .pwd-btn-copy.copied { background: var(--pwd-strength-strong) !important; transform: scale(.98); }
-        .pwd-history-section { border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 10px; }
-        .pwd-history-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 0; user-select: none; }
-        .pwd-history-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
-        .pwd-history-arrow { font-size: 12px; transition: transform .3s; color: var(--text-secondary); }
-        .pwd-history-arrow.open { transform: rotate(180deg); }
-        .pwd-history-clear { font-size: 12px; color: #ef4444; background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-weight: 500; }
-        .pwd-history-clear:hover { background: rgba(239,68,68,.1); }
-        .pwd-history-list { max-height: 0; overflow: hidden; transition: max-height .35s, opacity .3s; opacity: 0; }
-        .pwd-history-list.open { max-height: 260px; opacity: 1; margin-top: 10px; overflow-y: auto; }
-        .pwd-history-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-family: 'Courier New', monospace; font-size: 14px; cursor: pointer; border: 1px solid transparent; }
-        .pwd-history-item:hover { background: var(--pwd-history-hover); border-color: var(--border-color); }
-        .pwd-history-pwd { flex: 1; margin-right: 10px; word-break: break-all; }
-        .pwd-history-time { font-size: 11px; color: var(--text-secondary); white-space: nowrap; font-family: inherit; }
-        .pwd-history-empty { font-size: 13px; color: var(--text-secondary); text-align: center; padding: 15px 0; }
-        .h-upper { color: var(--primary-color); font-weight: 700; }
-        .h-num { color: var(--pwd-color-number); }
-        .h-sym { color: var(--pwd-color-symbol); }
-        .pwd-history-list::-webkit-scrollbar { width: 4px; }
-        .pwd-history-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+
+        .pwd-strength-container { margin-bottom: 24px; }
+        .pwd-strength-bar-bg { height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+        .pwd-strength-bar { height: 100%; width: 0; border-radius: 3px; transition: width .4s, background-color .4s; }
+        .pwd-strength-text { font-size: 13px; color: var(--text-secondary); text-align: right; font-weight: 600; }
+
+        .pwd-btn-group { display: flex; gap: 12px; margin-bottom: 24px; }
+        .pwd-btn { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .pwd-btn-refresh { background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); }
+        .pwd-btn-refresh:hover { background: var(--border-color); }
+        .pwd-btn-copy { background: var(--primary-color); color: white; box-shadow: 0 2px 4px rgba(37,99,235,.2); }
+        .pwd-btn-copy:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .pwd-btn-copy.copied { background: var(--pwd-strength-strong) !important; }
+
+        /* History */
+        .pwd-history-section { border-top: 1px solid var(--border-color); padding-top: 20px; }
+        .pwd-history-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 0; user-select: none; color: var(--text-secondary); font-weight: 600; font-size: 14px; }
+        .pwd-history-list { max-height: 0; overflow: hidden; transition: max-height .35s ease, opacity .3s; opacity: 0; }
+        .pwd-history-list.open { max-height: 300px; opacity: 1; margin-top: 12px; overflow-y: auto; }
+        .pwd-history-item { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 10px 12px; 
+            border-radius: 6px; 
+            margin-bottom: 6px; 
+            font-family: 'JetBrains Mono', monospace; 
+            font-size: 13px; 
+            cursor: pointer; 
+            border: 1px solid transparent; 
+            background: var(--bg-color);
+        }
+        .pwd-history-item:hover { border-color: var(--primary-color); background: rgba(37,99,235,.05); }
+        
+        /* Toast */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { 
+            background: var(--toast-bg); 
+            color: var(--toast-text); 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+            font-size: 14px; 
+            font-weight: 500; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            animation: slideIn 0.3s ease; 
+            min-width: 200px;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; height: auto; min-height: 100vh; border-radius: 0; border: none; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); padding: 16px 0; }
+            .sidebar-header { padding: 0 20px 16px; }
+            .menu-category { display: flex; overflow-x: auto; padding: 0 20px; margin-bottom: 0; gap: 10px; scrollbar-width: none; }
+            .menu-category::-webkit-scrollbar { display: none; }
+            .menu-header { display: none; }
+            .menu-item { padding: 8px 16px; border-radius: 20px; border-left: none; background: var(--bg-color); white-space: nowrap; font-size: 13px; }
+            .menu-item.active { background: var(--primary-color); color: white; }
+            .main-content { padding: 20px; }
+            .pwd-toggles-container { grid-template-columns: 1fr 1fr; }
+        }
     </style>
 </head>
 <body>
+
+<div id="toast-container"></div>
+
 <div class="app-container">
     <div class="sidebar">
-        <div class="sidebar-title">工具导航</div>
-        <div class="menu-category">
-            <div class="menu-header"><span>&lt;/&gt;</span> 编码与解码</div>
-            <div class="menu-item active" onclick="switchTool('url-tool',this)">URL 编码/解码</div>
+        <div class="sidebar-header">
+            <div class="sidebar-title"><span>🛡️</span> 安全工具箱</div>
         </div>
         <div class="menu-category">
-            <div class="menu-header"><span>🔑</span> 加密与解密</div>
-            <div class="menu-item" onclick="switchTool('sym-tool',this)">对称加密 (AES-GCM)</div>
-            <div class="menu-item" onclick="switchTool('asym-tool',this)">非对称加密 (RSA 混合循环)</div>
+            <div class="menu-header">编码与解码</div>
+            <div class="menu-item active" onclick="switchTool('url-tool',this)"><span class="menu-icon">🔗</span>URL 编解码</div>
         </div>
         <div class="menu-category">
-            <div class="menu-header"><span>🛡️</span> 密码管理</div>
-            <div class="menu-item" onclick="switchTool('pwd-tool',this)">高强度密码生成</div>
+            <div class="menu-header">加密与解密</div>
+            <div class="menu-item" onclick="switchTool('sym-tool',this)"><span class="menu-icon">🔒</span>AES-GCM 对称</div>
+            <div class="menu-item" onclick="switchTool('asym-tool',this)"><span class="menu-icon">🔐</span>RSA 混合加密</div>
+        </div>
+        <div class="menu-category">
+            <div class="menu-header">密码管理</div>
+            <div class="menu-item" onclick="switchTool('pwd-tool',this)"><span class="menu-icon">🎲</span>高强度密码</div>
         </div>
     </div>
 
     <div class="main-content">
         <div class="top-bar">
-            <div class="privacy-banner">🛡️ 纯客户端计算：所有数据仅保留在当前浏览器内存中</div>
-            <button class="theme-toggle" id="themeToggle" title="切换深色/浅色模式">🌙</button>
+            <div class="privacy-banner">🛡️ 纯本地计算 · 数据不上传</div>
+            <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
         </div>
 
-        <!-- URL -->
+        <!-- URL Tool -->
         <div id="url-tool" class="tool-panel active">
             <div class="card-title">🌐 URL 编码 / 解码</div>
             <div class="form-group">
-                <div class="label-row"><label for="url-text">输入内容:</label><button class="btn-copy" onclick="copyText('url-text',this)">复制输入</button></div>
-                <textarea id="url-text" rows="6" placeholder="例如: https://example.com/search?q=测试"></textarea>
+                <div class="label-row"><label for="url-text">输入内容</label><button class="btn-copy" onclick="copyText('url-text')">复制</button></div>
+                <textarea id="url-text" rows="5" placeholder="例如: https://example.com/search?q=测试&name=John"></textarea>
             </div>
             <div class="btn-group">
-                <button class="btn-action btn-primary" onclick="handleURL('encode')">🔗 URL 编码</button>
-                <button class="btn-action btn-secondary" onclick="handleURL('decode')">🔓 URL 解码</button>
+                <button class="btn-action btn-primary" onclick="handleURL('encode')">🔗 编码 (Encode)</button>
+                <button class="btn-action btn-secondary" onclick="handleURL('decode')">🔓 解码 (Decode)</button>
             </div>
             <div id="url-res-box" class="res-box" style="display:none">
-                <div class="label-row"><label id="url-res-title" style="color:var(--primary-color)"></label><button class="btn-copy" onclick="copyText('url-res-content',this)">复制结果</button></div>
+                <div class="label-row"><label id="url-res-title" style="color:var(--primary-color)"></label><button class="btn-copy" onclick="copyText('url-res-content')">复制结果</button></div>
                 <code id="url-res-content"></code>
             </div>
         </div>
 
-        <!-- 对称加密 AES-GCM -->
+        <!-- Symmetric AES -->
         <div id="sym-tool" class="tool-panel">
-            <div class="card-title">🔒 对称加密 (AES-GCM 循环加密)</div>
-            <div class="info-box blue"><span class="icon">ℹ️</span><span>支持通过设置<strong>迭代轮数</strong>进行多次循环加密，提升安全性。解密时需保持相同的密钥与轮数。</span></div>
+            <div class="card-title">🔒 AES-GCM 对称加密</div>
+            <div class="info-box blue"><span class="icon">ℹ️</span><span>支持多轮迭代加密。解密时需使用相同的密钥和迭代轮数。密文以 Hex 格式输出。</span></div>
             <div class="form-group">
-                <label for="sym-key">🔑 密钥 (Key):</label>
-                <input type="text" id="sym-key" value="MySecretKey12345" placeholder="加密与解密使用同一密钥">
+                <label for="sym-key">🔑 密钥 (Key)</label>
+                <input type="text" id="sym-key" value="MySecretKey12345" placeholder="任意字符串作为密钥">
             </div>
             <div class="form-group">
-                <label for="sym-rounds">🔄 迭代轮数 (Rounds):</label>
+                <label for="sym-rounds">🔄 迭代轮数 (Rounds)</label>
                 <input type="number" id="sym-rounds" min="1" max="100" value="1">
             </div>
             <div class="form-group">
-                <div class="label-row"><label for="sym-text">输入内容:</label><button class="btn-copy" onclick="copyText('sym-text',this)">复制输入</button></div>
+                <div class="label-row"><label for="sym-text">输入内容</label><button class="btn-copy" onclick="copyText('sym-text')">复制</button></div>
                 <textarea id="sym-text" rows="5" placeholder="加密填明文，解密填 Hex 密文"></textarea>
             </div>
             <div class="btn-group">
@@ -207,103 +500,125 @@
                 <button class="btn-action btn-secondary" onclick="handleSym('decrypt')">🔓 解密</button>
             </div>
             <div id="sym-res-box" class="res-box" style="display:none">
-                <div class="label-row"><label id="sym-res-title" style="color:var(--primary-color)"></label><button class="btn-copy" onclick="copyText('sym-res-content',this)">复制结果</button></div>
+                <div class="label-row"><label id="sym-res-title" style="color:var(--primary-color)"></label><button class="btn-copy" onclick="copyText('sym-res-content')">复制结果</button></div>
                 <code id="sym-res-content"></code>
             </div>
         </div>
 
-        <!-- 非对称加密 RSA 混合循环加密 -->
+        <!-- Asymmetric RSA -->
         <div id="asym-tool" class="tool-panel">
-            <div class="card-title">🔐 非对称加密 (RSA 混合循环加密)</div>
-            <div class="info-box blue"><span class="icon">ℹ️</span><span>采用 <strong>混合循环加密</strong> 方案：支持设置迭代轮数，连续多次包裹加密，提供更强的安全层级[cite: 1]。</span></div>
+            <div class="card-title">🔐 RSA 混合循环加密</div>
+            <div class="info-box blue"><span class="icon">ℹ️</span><span>采用 RSA-OAEP + AES-GCM 混合方案。支持多轮包裹加密，适合高安全需求场景。</span></div>
 
-            <div class="form-group" style="margin-top:10px">
-                <label for="rsa-rounds">🔄 迭代轮数 (Rounds):</label>
+            <div class="form-group">
+                <label for="rsa-rounds">🔄 迭代轮数 (Rounds)</label>
                 <input type="number" id="rsa-rounds" min="1" max="50" value="1">
             </div>
 
-            <!-- 密钥管理区 -->
             <div class="rsa-section">
                 <div class="rsa-section-title">🔑 密钥管理</div>
                 <div class="btn-group" style="margin-top:0;margin-bottom:16px">
-                    <button class="btn-action btn-primary" onclick="rsaGenerateKeys()">⚡ 生成新密钥对</button>
+                    <button class="btn-action btn-primary" id="rsa-gen-btn" onclick="rsaGenerateKeys()">⚡ 生成新密钥对</button>
                 </div>
-                <label style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;display:block">公钥 (Public Key) — 用于加密，可公开分享</label>
-                <div class="key-display" id="rsa-pub-display">点击下方按钮生成密钥对...</div>
-                <div style="margin-top:4px"><button class="btn-copy" onclick="copyRSAKey('pub')">复制公钥</button></div>
+                
+                <label style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;display:block">公钥 (Public Key) - 用于加密</label>
+                <div class="key-display" id="rsa-pub-display">点击生成密钥对...</div>
+                <div style="margin-top:8px"><button class="btn-copy" onclick="copyRSAKey('pub')">复制公钥</button></div>
 
-                <label style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;margin-top:14px;display:block">私钥 (Private Key) — 用于解密，务必妥善保管</label>
-                <div class="key-display" id="rsa-priv-display">点击下方按钮生成密钥对...</div>
-                <div style="margin-top:4px"><button class="btn-copy" onclick="copyRSAKey('priv')">复制私钥</button></div>
+                <label style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;margin-top:16px;display:block">私钥 (Private Key) - 用于解密</label>
+                <div class="key-display" id="rsa-priv-display">点击生成密钥对...</div>
+                <div style="margin-top:8px"><button class="btn-copy" onclick="copyRSAKey('priv')">复制私钥</button></div>
 
-                <details style="margin-top:16px;font-size:13px;color:var(--text-secondary)">
-                    <summary style="cursor:pointer;font-weight:600;color:var(--primary-color)">📥 导入已有密钥 (点击展开)</summary>
-                    <div style="margin-top:10px">
-                        <label style="font-size:12px">粘贴 PEM 公钥:</label>
-                        <textarea id="rsa-import-pub" rows="3" style="font-size:12px;margin-top:4px" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"></textarea>
-                        <label style="font-size:12px;margin-top:8px">粘贴 PEM 私钥:</label>
-                        <textarea id="rsa-import-priv" rows="3" style="font-size:12px;margin-top:4px" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
-                        <button class="btn-action btn-outline" style="margin-top:10px;width:auto;padding:8px 20px" onclick="rsaImportKeys()">导入密钥</button>
+                <details style="margin-top:20px;font-size:13px;color:var(--text-secondary)">
+                    <summary style="cursor:pointer;font-weight:600;color:var(--primary-color);outline:none">📥 导入已有密钥 (PEM)</summary>
+                    <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-color)">
+                        <label style="font-size:12px">公钥 PEM:</label>
+                        <textarea id="rsa-import-pub" rows="3" style="font-size:11px;margin-top:4px" placeholder="-----BEGIN PUBLIC KEY-----..."></textarea>
+                        <label style="font-size:12px;margin-top:8px">私钥 PEM:</label>
+                        <textarea id="rsa-import-priv" rows="3" style="font-size:11px;margin-top:4px" placeholder="-----BEGIN PRIVATE KEY-----..."></textarea>
+                        <button class="btn-action btn-secondary" style="margin-top:10px;width:auto;padding:8px 16px;font-size:12px" onclick="rsaImportKeys()">导入密钥</button>
                     </div>
                 </details>
             </div>
 
-            <!-- 加密区 -->
             <div class="rsa-section">
-                <div class="rsa-section-title">🔒 公钥加密</div>
+                <div class="rsa-section-title">🔒 加密 (使用公钥)</div>
                 <div class="form-group" style="margin-top:0">
-                    <div class="label-row"><label for="rsa-enc-input">明文 (无长度限制):</label><span id="rsa-enc-len" style="font-size:12px;color:var(--text-secondary)">0 bytes</span></div>
-                    <textarea id="rsa-enc-input" rows="4" placeholder="输入要加密的任意长度明文..." oninput="updateRSALen()"></textarea>
+                    <div class="label-row"><label for="rsa-enc-input">明文</label><span id="rsa-enc-len" style="font-size:12px;color:var(--text-secondary)">0 bytes</span></div>
+                    <textarea id="rsa-enc-input" rows="4" placeholder="输入任意长度明文..." oninput="updateRSALen()"></textarea>
                 </div>
-                <button class="btn-action btn-primary" onclick="rsaEncrypt()">🔒 使用公钥循环加密</button>
+                <button class="btn-action btn-primary" onclick="rsaEncrypt()">🔒 执行循环加密</button>
                 <div id="rsa-enc-error" class="error-msg"></div>
                 <div id="rsa-enc-res" class="res-box" style="display:none">
-                    <div class="label-row"><label style="color:var(--primary-color)">密文 (Base64):</label><button class="btn-copy" onclick="copyText('rsa-enc-output',this)">复制密文</button></div>
+                    <div class="label-row"><label style="color:var(--primary-color)">密文 (Base64)</label><button class="btn-copy" onclick="copyText('rsa-enc-output')">复制</button></div>
                     <code id="rsa-enc-output"></code>
                 </div>
             </div>
 
-            <!-- 解密区 -->
             <div class="rsa-section">
-                <div class="rsa-section-title">🔓 私钥解密</div>
+                <div class="rsa-section-title">🔓 解密 (使用私钥)</div>
                 <div class="form-group" style="margin-top:0">
-                    <div class="label-row"><label for="rsa-dec-input">密文 (Base64):</label><button class="btn-copy" onclick="pasteToDecInput()">从剪贴板粘贴</button></div>
+                    <div class="label-row"><label for="rsa-dec-input">密文 (Base64)</label><button class="btn-copy" onclick="pasteToDecInput()">📋 粘贴</button></div>
                     <textarea id="rsa-dec-input" rows="4" placeholder="粘贴 Base64 密文..."></textarea>
                 </div>
-                <button class="btn-action btn-secondary" onclick="rsaDecrypt()">🔓 使用私钥循环解密</button>
+                <button class="btn-action btn-secondary" onclick="rsaDecrypt()">🔓 执行循环解密</button>
                 <div id="rsa-dec-error" class="error-msg"></div>
                 <div id="rsa-dec-res" class="res-box" style="display:none">
-                    <div class="label-row"><label style="color:var(--primary-color)">解密明文:</label><button class="btn-copy" onclick="copyText('rsa-dec-output',this)">复制明文</button></div>
+                    <div class="label-row"><label style="color:var(--primary-color)">解密结果</label><button class="btn-copy" onclick="copyText('rsa-dec-output')">复制</button></div>
                     <code id="rsa-dec-output"></code>
                 </div>
             </div>
         </div>
 
-        <!-- 密码生成器 -->
+        <!-- Password Generator -->
         <div id="pwd-tool" class="tool-panel">
             <div class="card-title">🛡️ 高强度密码生成器</div>
+            
             <div class="pwd-setting-group">
-                <span class="pwd-label-text">长度</span>
-                <div class="pwd-slider-container"><input type="range" class="pwd-range" id="lengthSlider" min="8" max="32" value="16"></div>
-                <span class="pwd-length-display" id="lengthValue">16</span>
+                <span style="font-weight:600; color:var(--text-color)">长度</span>
+                <div class="pwd-slider-container"><input type="range" class="pwd-range" id="lengthSlider" min="8" max="64" value="16"></div>
+                <span id="lengthValue" style="font-weight:700; color:var(--primary-color); width:30px; text-align:right">16</span>
             </div>
+
             <div class="pwd-toggles-container">
-                <label class="pwd-toggle-wrapper" for="useNumbers"><span class="pwd-toggle-label">数字 (0-9)</span><div class="pwd-switch"><input type="checkbox" id="useNumbers" checked><span class="pwd-slider"></span></div></label>
-                <label class="pwd-toggle-wrapper" for="useSymbols"><span class="pwd-toggle-label">符号 (!@#)</span><div class="pwd-switch"><input type="checkbox" id="useSymbols" checked><span class="pwd-slider"></span></div></label>
-                <label class="pwd-toggle-wrapper" for="excludeAmbiguous"><span class="pwd-toggle-label">排除易混淆 (0O1l)</span><div class="pwd-switch"><input type="checkbox" id="excludeAmbiguous"><span class="pwd-slider"></span></div></label>
-                <label class="pwd-toggle-wrapper" for="saveHistoryToggle"><span class="pwd-toggle-label">保存历史记录</span><div class="pwd-switch"><input type="checkbox" id="saveHistoryToggle" checked><span class="pwd-slider"></span></div></label>
+                <label class="pwd-toggle-wrapper">
+                    <span style="font-size:14px">包含数字 (0-9)</span>
+                    <div class="pwd-switch"><input type="checkbox" id="useNumbers" checked><span class="pwd-slider"></span></div>
+                </label>
+                <label class="pwd-toggle-wrapper">
+                    <span style="font-size:14px">包含符号 (!@#)</span>
+                    <div class="pwd-switch"><input type="checkbox" id="useSymbols" checked><span class="pwd-slider"></span></div>
+                </label>
+                <label class="pwd-toggle-wrapper">
+                    <span style="font-size:14px">排除易混淆 (0O1l)</span>
+                    <div class="pwd-switch"><input type="checkbox" id="excludeAmbiguous"><span class="pwd-slider"></span></div>
+                </label>
+                <label class="pwd-toggle-wrapper">
+                    <span style="font-size:14px">保存历史记录</span>
+                    <div class="pwd-switch"><input type="checkbox" id="saveHistoryToggle" checked><span class="pwd-slider"></span></div>
+                </label>
             </div>
-            <span class="pwd-result-label">生成结果</span>
-            <div class="pwd-output-box" id="passwordOutput">Loading...</div>
-            <div class="pwd-strength-container"><div class="pwd-strength-bar-bg"><div class="pwd-strength-bar" id="strengthBar"></div></div><div class="pwd-strength-text" id="strengthText">强度: --</div></div>
+
+            <!-- 初始化状态：不自动生成，由用户点击触发 -->
+            <div class="pwd-output-box" id="passwordOutput" style="color: var(--text-secondary); font-size: 16px; font-family: inherit;">点击下方“生成密码”按钮开始</div>
+            
+            <div class="pwd-strength-container">
+                <div class="pwd-strength-bar-bg"><div class="pwd-strength-bar" id="strengthBar"></div></div>
+                <div class="pwd-strength-text" id="strengthText">强度: --</div>
+            </div>
+
             <div class="pwd-btn-group">
-                <button class="pwd-btn pwd-btn-refresh" id="refreshBtn">🔄 重新生成</button>
+                <button class="pwd-btn pwd-btn-refresh" id="refreshBtn">✨ 生成密码</button>
                 <button class="pwd-btn pwd-btn-copy" id="copyBtn">📋 复制密码</button>
             </div>
+
             <div class="pwd-history-section">
                 <div class="pwd-history-header" id="historyToggle">
-                    <span class="pwd-history-title">🕘 内存历史记录 <span id="historyCount" style="font-weight:400;font-size:12px;margin-left:4px"></span></span>
-                    <div style="display:flex;align-items:center;gap:6px"><button class="pwd-history-clear" id="historyClear">清空</button><span class="pwd-history-arrow" id="historyArrow">▼</span></div>
+                    <span>🕘 内存历史记录 <span id="historyCount" style="font-weight:400;font-size:12px;margin-left:4px"></span></span>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <button class="btn-copy" id="historyClear" style="border:none; color:#ef4444">清空</button>
+                        <span id="historyArrow" style="font-size:10px; transition:transform 0.3s">▼</span>
+                    </div>
                 </div>
                 <div class="pwd-history-list" id="historyList"></div>
             </div>
@@ -312,23 +627,48 @@
 </div>
 
 <script>
-// ==================== 通用 ====================
+// ==================== Utils & UI ====================
 const $ = id => document.getElementById(id);
+const showToast = (msg, type = 'info') => {
+    const container = $('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+};
 
-function copyText(elId, btn) {
-    const el = $(elId); if (!el) return;
+// 文本域自适应高度监听
+document.querySelectorAll('textarea').forEach(textarea => {
+    const adjustHeight = () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = (textarea.scrollHeight + 2) + 'px';
+    };
+    textarea.addEventListener('input', adjustHeight);
+    // 初始化调整
+    adjustHeight();
+});
+
+function copyText(elId) {
+    const el = $(elId); 
+    if (!el) return;
     const txt = el.value !== undefined ? el.value : el.innerText;
-    if (!txt) return alert("没有可复制的内容");
+    if (!txt) return showToast("没有可复制的内容", "error");
+    
     navigator.clipboard.writeText(txt).then(() => {
-        const orig = btn.innerText; btn.innerText = "✓ 已复制";
-        setTimeout(() => btn.innerText = orig, 1500);
-    }).catch(e => alert("复制失败: " + e));
+        showToast("已复制到剪贴板", "success");
+    }).catch(e => showToast("复制失败: " + e.message, "error"));
 }
 
 function switchTool(id, el) {
     document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-    $(id).classList.add('active'); el.classList.add('active');
+    $(id).classList.add('active'); 
+    el.classList.add('active');
 }
 
 function getRandomInt(max) {
@@ -337,19 +677,44 @@ function getRandomInt(max) {
     return array[0] % max;
 }
 
-// ==================== URL ====================
+// Theme
+function initTheme(){
+    const s = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', s);
+    $('themeToggle').textContent = s === 'dark' ? '☀️' : '🌙';
+}
+$('themeToggle').addEventListener('click', () => {
+    const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    localStorage.setItem('theme', n);
+    $('themeToggle').textContent = n === 'dark' ? '☀️' : '🌙';
+});
+initTheme();
+
+// ==================== URL Tool ====================
 function handleURL(action) {
-    const v = $('url-text').value; if (!v) return alert("请输入内容");
+    const v = $('url-text').value; 
+    if (!v) return showToast("请输入内容", "error");
     try {
         const r = action === 'encode' ? encodeURIComponent(v) : decodeURIComponent(v);
-        $('url-res-title').innerText = action === 'encode' ? "🔗 URL 编码结果:" : "🔓 URL 解码结果:";
-        $('url-res-content').innerText = r; $('url-res-box').style.display = 'block';
-    } catch(e) { alert("URL 处理失败: " + e.message); }
+        $('url-res-title').innerText = action === 'encode' ? "🔗 URL 编码结果" : "🔓 URL 解码结果";
+        $('url-res-content').innerText = r; 
+        $('url-res-box').style.display = 'block';
+        showToast("处理成功", "success");
+    } catch(e) { 
+        showToast("URL 处理失败: " + e.message, "error"); 
+    }
 }
 
-// ==================== 对称加密 AES-GCM (支持循环迭代) ====================
+// ==================== Symmetric AES ====================
 function bytesToHex(b) { return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join(''); }
-function hexToBytes(h) { const c = h.replace(/\s+/g,''); const b = new Uint8Array(c.length/2); for(let i=0;i<c.length;i+=2) b[i/2]=parseInt(c.substr(i,2),16); return b; }
+function hexToBytes(h) { 
+    const c = h.replace(/\s+/g,''); 
+    if (c.length % 2 !== 0) throw new Error("Invalid Hex");
+    const b = new Uint8Array(c.length/2); 
+    for(let i=0;i<c.length;i+=2) b[i/2]=parseInt(c.substr(i,2),16); 
+    return b; 
+}
 
 async function deriveAESKey(password, salt) {
     const enc = new TextEncoder();
@@ -361,9 +726,11 @@ async function deriveAESKey(password, salt) {
 }
 
 async function handleSym(action) {
-    const password = $('sym-key').value; if (!password) return alert("请输入密钥");
+    const password = $('sym-key').value; 
+    if (!password) return showToast("请输入密钥", "error");
     const rounds = parseInt($('sym-rounds').value) || 1;
-    const input = $('sym-text').value; if (!input) return alert("请输入内容");
+    const input = $('sym-text').value; 
+    if (!input) return showToast("请输入内容", "error");
     
     try {
         const enc = new TextEncoder(), dec = new TextDecoder();
@@ -377,17 +744,16 @@ async function handleSym(action) {
                 
                 const result = new Uint8Array(salt.length + iv.length + cipher.byteLength);
                 result.set(salt, 0); result.set(iv, 16); result.set(new Uint8Array(cipher), 28);
-                // 将当前密文转换为 Hex 字符串，作为下一轮的输入
-                const hexStr = bytesToHex(result);
-                currentData = enc.encode(hexStr);
+                
+                currentData = enc.encode(bytesToHex(result));
             }
-            $('sym-res-title').innerText = `🔒 AES-GCM 循环加密成功 (迭代 ${rounds} 轮):`;
+            $('sym-res-title').innerText = `🔒 加密成功 (${rounds} 轮)`;
             $('sym-res-content').innerText = new TextDecoder().decode(currentData);
         } else {
             let currentHex = input.trim();
             for (let i = rounds - 1; i >= 0; i--) {
                 const data = hexToBytes(currentHex);
-                if (data.length < 28) throw new Error("密文格式无效");
+                if (data.length < 28) throw new Error("密文格式无效或过短");
                 const salt = data.slice(0, 16);
                 const iv = data.slice(16, 28);
                 const cipher = data.slice(28);
@@ -395,14 +761,18 @@ async function handleSym(action) {
                 const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
                 currentHex = dec.decode(decrypted);
             }
-            $('sym-res-title').innerText = `🔓 循环解密成功 (还原明文):`;
+            $('sym-res-title').innerText = `🔓 解密成功`;
             $('sym-res-content').innerText = currentHex;
         }
         $('sym-res-box').style.display = 'block';
-    } catch(e) { alert("处理失败 (密钥有误、轮数不匹配或密文已损坏): " + e.message); }
+        showToast("操作完成", "success");
+    } catch(e) { 
+        showToast("处理失败: 密钥错误或数据损坏", "error"); 
+        console.error(e);
+    }
 }
 
-// ==================== 非对称加密 RSA 混合循环加密 ====================
+// ==================== Asymmetric RSA ====================
 let rsaPubKey = null, rsaPrivKey = null;
 
 function pemToArrayBuffer(pem) {
@@ -420,7 +790,12 @@ function arrayBufferToPem(buf, type) {
 }
 
 async function rsaGenerateKeys() {
+    const btn = $('rsa-gen-btn');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ 生成中...';
     try {
+        await new Promise(r => setTimeout(r, 10));
+        
         const kp = await crypto.subtle.generateKey(
             { name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" },
             true, ["encrypt", "decrypt"]
@@ -430,7 +805,13 @@ async function rsaGenerateKeys() {
         const privBuf = await crypto.subtle.exportKey("pkcs8", rsaPrivKey);
         $('rsa-pub-display').innerText = arrayBufferToPem(pubBuf, "PUBLIC KEY");
         $('rsa-priv-display').innerText = arrayBufferToPem(privBuf, "PRIVATE KEY");
-    } catch(e) { alert("密钥生成失败: " + e.message); }
+        showToast("密钥对生成成功", "success");
+    } catch(e) { 
+        showToast("密钥生成失败: " + e.message, "error"); 
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '⚡ 生成新密钥对';
+    }
 }
 
 async function rsaImportKeys() {
@@ -447,15 +828,18 @@ async function rsaImportKeys() {
                 { name: "RSA-OAEP", hash: "SHA-256" }, true, ["decrypt"]);
             $('rsa-priv-display').innerText = privPem;
         }
-        alert("✅ 密钥导入成功！");
-    } catch(e) { alert("❌ 导入失败，请检查 PEM 格式:\n" + e.message); }
+        if(!pubPem && !privPem) return showToast("请至少输入一个密钥", "error");
+        showToast("密钥导入成功", "success");
+    } catch(e) { 
+        showToast("导入失败: 格式错误", "error"); 
+    }
 }
 
 function copyRSAKey(type) {
     const el = type === 'pub' ? $('rsa-pub-display') :$('rsa-priv-display');
     const txt = el.innerText;
-    if (!txt || txt.includes("点击下方")) return alert("请先生成或导入密钥");
-    navigator.clipboard.writeText(txt).then(() => alert("✓ 已复制到剪贴板"));
+    if (!txt || txt.includes("点击生成")) return showToast("请先生成或导入密钥", "error");
+    navigator.clipboard.writeText(txt).then(() => showToast("已复制", "success"));
 }
 
 function updateRSALen() {
@@ -464,7 +848,6 @@ function updateRSALen() {
     $('rsa-enc-len').innerText = `${bytes} bytes`;
 }
 
-// 单次混合加密底层函数
 async function baseHybridEncrypt(publicKey, plaintextBytes) {
     const aesKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -483,42 +866,43 @@ async function baseHybridEncrypt(publicKey, plaintextBytes) {
     return result;
 }
 
-// 单次混合解密底层函数
 async function baseHybridDecrypt(privateKey, dataBytes) {
-    const keyLen = new Uint32Array(dataBytes.buffer, dataBytes.byteOffset, 1)[0];
+    const view = new DataView(dataBytes.buffer, dataBytes.byteOffset, dataBytes.byteLength);
+    const keyLen = view.getUint32(0, true);
     let offset = 4;
     
-    const encryptedKey = dataBytes.subarray(offset, offset + keyLen); offset += keyLen;
-    const iv = dataBytes.subarray(offset, offset + 12); offset += 12;
-    const encryptedContent = dataBytes.subarray(offset);
+    const encryptedKey = dataBytes.slice(offset, offset + keyLen); offset += keyLen;
+    const iv = dataBytes.slice(offset, offset + 12); offset += 12;
+    const encryptedContent = dataBytes.slice(offset);
     
     const rawAesKey = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, privateKey, encryptedKey);
     const aesKey = await crypto.subtle.importKey("raw", rawAesKey, { name: "AES-GCM" }, false, ["decrypt"]);
     return await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, encryptedContent);
 }
 
-// 循环混合加密
 async function rsaHybridEncryptLoop(publicKey, plaintext, rounds) {
     let currentData = new TextEncoder().encode(plaintext);
     for (let i = 0; i < rounds; i++) {
         const encryptedBytes = await baseHybridEncrypt(publicKey, currentData);
-        // 将二进制密文转为 Base64 字符串作为下一轮的输入明文
         const b64 = btoa(String.fromCharCode(...encryptedBytes));
         currentData = new TextEncoder().encode(b64);
     }
     return new TextDecoder().decode(currentData);
 }
 
-// 循环混合解密
 async function rsaHybridDecryptLoop(privateKey, base64Data, rounds) {
     let currentText = base64Data;
     for (let i = rounds - 1; i >= 0; i--) {
-        const bin = atob(currentText);
-        const dataBytes = new Uint8Array(bin.length);
-        for (let j = 0; j < bin.length; j++) dataBytes[j] = bin.charCodeAt(j);
-        
-        const decryptedBytes = await baseHybridDecrypt(privateKey, dataBytes);
-        currentText = new TextDecoder().decode(decryptedBytes);
+        try {
+            const bin = atob(currentText);
+            const dataBytes = new Uint8Array(bin.length);
+            for (let j = 0; j < bin.length; j++) dataBytes[j] = bin.charCodeAt(j);
+            
+            const decryptedBytes = await baseHybridDecrypt(privateKey, dataBytes);
+            currentText = new TextDecoder().decode(decryptedBytes);
+        } catch (e) {
+            throw new Error(`第 ${i+1} 轮解密失败`);
+        }
     }
     return currentText;
 }
@@ -526,6 +910,7 @@ async function rsaHybridDecryptLoop(privateKey, base64Data, rounds) {
 async function rsaEncrypt() {
     const errEl = $('rsa-enc-error'); errEl.style.display = 'none';$('rsa-enc-res').style.display = 'none';
     if (!rsaPubKey) { errEl.innerText = "❌ 请先生成或导入公钥"; errEl.style.display = 'block'; return; }
+    
     const plaintext = $('rsa-enc-input').value;
     const rounds = parseInt($('rsa-rounds').value) || 1;
     if (!plaintext) { errEl.innerText = "❌ 请输入明文"; errEl.style.display = 'block'; return; }
@@ -534,12 +919,17 @@ async function rsaEncrypt() {
         const base64Result = await rsaHybridEncryptLoop(rsaPubKey, plaintext, rounds);
         $('rsa-enc-output').innerText = base64Result;
         $('rsa-enc-res').style.display = 'block';
-    } catch(e) { errEl.innerText = "❌ 循环加密失败: " + e.message; errEl.style.display = 'block'; }
+        showToast("加密成功", "success");
+    } catch(e) { 
+        errEl.innerText = "❌ 加密失败: " + e.message; 
+        errEl.style.display = 'block'; 
+    }
 }
 
 async function rsaDecrypt() {
     const errEl = $('rsa-dec-error'); errEl.style.display = 'none';$('rsa-dec-res').style.display = 'none';
     if (!rsaPrivKey) { errEl.innerText = "❌ 请先生成或导入私钥"; errEl.style.display = 'block'; return; }
+    
     const b64 = $('rsa-dec-input').value.trim();
     const rounds = parseInt($('rsa-rounds').value) || 1;
     if (!b64) { errEl.innerText = "❌ 请输入 Base64 密文"; errEl.style.display = 'block'; return; }
@@ -548,100 +938,207 @@ async function rsaDecrypt() {
         const plaintext = await rsaHybridDecryptLoop(rsaPrivKey, b64, rounds);
         $('rsa-dec-output').innerText = plaintext;
         $('rsa-dec-res').style.display = 'block';
-    } catch(e) { errEl.innerText = "❌ 循环解密失败: 密文无效、轮数不匹配或密钥不正确\n" + e.message; errEl.style.display = 'block'; }
+        showToast("解密成功", "success");
+    } catch(e) { 
+        errEl.innerText = "❌ 解密失败: 密文无效、轮数不匹配或密钥错误"; 
+        errEl.style.display = 'block'; 
+    }
 }
 
 async function pasteToDecInput() {
-    try { const t = await navigator.clipboard.readText(); $('rsa-dec-input').value = t; }
-    catch(e) { alert("无法读取剪贴板: " + e.message); }
+    try { 
+        const t = await navigator.clipboard.readText(); 
+        $('rsa-dec-input').value = t; 
+        showToast("已粘贴", "success");
+    } catch(e) { 
+        showToast("无法读取剪贴板", "error"); 
+    }
 }
 
-// ==================== 密码生成器 ====================
-const LOWER="abcdefghijklmnopqrstuvwxyz", UPPER="ABCDEFGHIJKLMNOPQRSTUVWXYZ", NUMS="0123456789", SYMS="!@%^*()_-,./:;[]{}~", AMBIGUOUS="0O1lI", MAX_HISTORY=10;
+// ==================== Password Generator ====================
+const LOWER="abcdefghijklmnopqrstuvwxyz", UPPER="ABCDEFGHIJKLMNOPQRSTUVWXYZ", NUMS="0123456789", SYMS="!@%^*()_-,./:;[]{}~", AMBIGUOUS="0O1lI";
 const lengthSlider=$('lengthSlider'), lengthValue=$('lengthValue');
 const useNumbers=$('useNumbers'), useSymbols=$('useSymbols'), excludeAmbiguous=$('excludeAmbiguous'), saveHistoryToggle=$('saveHistoryToggle');
 const passwordOutput=$('passwordOutput'), refreshBtn=$('refreshBtn'), copyPwdBtn=$('copyBtn');
-const themeToggle=$('themeToggle'), strengthBar=$('strengthBar'), strengthText=$('strengthText');
+const strengthBar=$('strengthBar'), strengthText=$('strengthText');
 const historyToggle=$('historyToggle'), historyList=$('historyList');
 const historyArrow=$('historyArrow'), historyClear=$('historyClear'), historyCount=$('historyCount');
 
 let historyData = [];
 
-function removeAmb(s){return s.split('').filter(c=>!AMBIGUOUS.includes(c)).join('');}
-function randChar(s){return s[getRandomInt(s.length)];}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=getRandomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function removeAmb(s){ return s.split('').filter(c=>!AMBIGUOUS.includes(c)).join(''); }
+function randChar(s){ return s[getRandomInt(s.length)]; }
+function shuffle(a){ 
+    for(let i=a.length-1;i>0;i--){
+        const j=getRandomInt(i+1);
+        [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a; 
+}
 
 function generatePassword(){
-    const len=parseInt(lengthSlider.value), hn=useNumbers.checked, hs=useSymbols.checked, na=excludeAmbiguous.checked;
-    let pL=na?removeAmb(LOWER):LOWER, pU=na?removeAmb(UPPER):UPPER, pN=na?removeAmb(NUMS):NUMS, pS=na?removeAmb(SYMS):SYMS;
+    const len = parseInt(lengthSlider.value);
+    const hn = useNumbers.checked;
+    const hs = useSymbols.checked;
+    const na = excludeAmbiguous.checked;
     
-    const req=[], pools=[pL,pU]; 
-    if(hn) pools.push(pN); 
+    let pL = na ? removeAmb(LOWER) : LOWER;
+    let pU = na ? removeAmb(UPPER) : UPPER;
+    let pN = na ? removeAmb(NUMS) : NUMS;
+    let pS = na ? removeAmb(SYMS) : SYMS;
+    
+    const required = [];
+    const pools = [pL, pU];
+    if(hn) pools.push(pN);
     if(hs) pools.push(pS);
-
-    for(const p of pools) if(p.length) req.push(randChar(p));
-    const full=pools.join(''), filled=[...req];
-    for(let i=0;i<len-req.length;i++) filled.push(randChar(full));
     
-    const pwd=shuffle(filled).join('');
-    renderPwd(pwd); checkStr(pwd,pools.length); 
+    pools.forEach(pool => {
+        if(pool.length > 0) required.push(randChar(pool));
+    });
     
-    if (saveHistoryToggle.checked) {
-        addHist(pwd);
+    const allChars = pools.join('');
+    const remainingLen = Math.max(0, len - required.length);
+    for(let i=0; i<remainingLen; i++) {
+        required.push(randChar(allChars));
     }
+    
+    const pwd = shuffle(required).join('');
+    renderPwd(pwd); 
+    checkStr(pwd, pools.length); 
+    
+    if (saveHistoryToggle.checked) addHist(pwd);
 }
 
 function renderPwd(pwd){
-    let h=""; for(const c of pwd){
-        if(/[a-z]/.test(c))h+=`<span>${c}</span>`;
-        else if(/[A-Z]/.test(c))h+=`<span class="char-upper">${c}</span>`;
-        else if(/[0-9]/.test(c))h+=`<span class="char-number">${c}</span>`;
-        else h+=`<span class="char-symbol">${c}</span>`;
+    // 恢复正常密码框样式
+    passwordOutput.style.color = 'var(--text-color)';
+    passwordOutput.style.fontSize = '28px';
+    passwordOutput.style.fontFamily = "'JetBrains Mono', monospace";
+
+    let h = "";
+    for(const c of pwd){
+        if(/[a-z]/.test(c)) h += `<span>${c}</span>`;
+        else if(/[A-Z]/.test(c)) h += `<span class="char-upper">${c}</span>`;
+        else if(/[0-9]/.test(c)) h += `<span class="char-number">${c}</span>`;
+        else h += `<span class="char-symbol">${c}</span>`;
     }
-    passwordOutput.innerHTML=h; passwordOutput.dataset.password=pwd;
+    passwordOutput.innerHTML = h; 
+    passwordOutput.dataset.password = pwd;
 }
 
-function checkStr(pwd,cats){
-    let s=cats*25; if(pwd.length>=12)s+=10; if(pwd.length>=16)s+=15;
-    let w,c,t;
-    if(s>=90){w="100%";c="var(--pwd-strength-very-strong)";t="强度: 极强";}
-    else if(s>=60){w="75%";c="var(--pwd-strength-strong)";t="强度: 强";}
-    else{w="50%";c="#f59e0b";t="强度: 中等";}
-    strengthBar.style.width=w; strengthBar.style.backgroundColor=c; strengthText.style.color=c; strengthText.textContent=t;
+function checkStr(pwd, categories){
+    let score = categories * 20; 
+    if(pwd.length >= 12) score += 15; 
+    if(pwd.length >= 16) score += 15;
+    if(pwd.length >= 24) score += 10;
+    
+    let w, c, t;
+    if(score >= 90){ w="100%"; c="var(--pwd-strength-very-strong)"; t="强度: 极强"; }
+    else if(score >= 60){ w="75%"; c="var(--pwd-strength-strong)"; t="强度: 强"; }
+    else if(score >= 40){ w="50%"; c="#f59e0b"; t="强度: 中等"; }
+    else { w="25%"; c="#ef4444"; t="强度: 弱"; }
+    
+    strengthBar.style.width = w; 
+    strengthBar.style.backgroundColor = c; 
+    strengthText.style.color = c; 
+    strengthText.textContent = t;
 }
 
 function addHist(pwd){
-    if(historyData.length&&historyData[0].pwd===pwd) historyData[0].time=Date.now();
-    else historyData.unshift({pwd,time:Date.now()});
-    if(historyData.length>MAX_HISTORY) historyData=historyData.slice(0,MAX_HISTORY);
+    if(historyData.length && historyData[0].pwd === pwd) return;
+    historyData.unshift({pwd, time: Date.now()});
+    if(historyData.length > 10) historyData.pop();
     renderHist();
 }
 
-function fmtT(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
-function colPwd(pwd){return pwd.split('').map(c=>{if(/[A-Z]/.test(c))return`<span class="h-upper">${c}</span>`;if(/[0-9]/.test(c))return`<span class="h-num">${c}</span>`;if(/[^a-zA-Z0-9]/.test(c))return`<span class="h-sym">${c}</span>`;return c;}).join('');}
-
-function renderHist(){
-    historyCount.textContent=historyData.length?`(${historyData.length})`:'';
-    if(!historyData.length){historyList.innerHTML='<div class="pwd-history-empty">暂无历史记录</div>';return;}
-    historyList.innerHTML=historyData.map((it,i)=>`<div class="pwd-history-item" data-idx="${i}" title="点击复制"><span class="pwd-history-pwd">${colPwd(it.pwd)}</span><span class="pwd-history-time">${fmtT(it.time)}</span></div>`).join('');
+function fmtT(ts){
+    const d=new Date(ts);
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 
-historyList.addEventListener('click',e=>{const it=e.target.closest('.pwd-history-item');if(!it)return;const pwd=historyData[parseInt(it.dataset.idx)]?.pwd;if(!pwd)return;navigator.clipboard.writeText(pwd).then(()=>{const el=it.querySelector('.pwd-history-time'),o=el.textContent;el.textContent='✓ 已复制';el.style.color='var(--pwd-strength-strong)';setTimeout(()=>{el.textContent=o;el.style.color='';},1200);});});
-let histOpen=false;
-historyToggle.addEventListener('click',e=>{if(e.target.closest('.pwd-history-clear'))return;histOpen=!histOpen;historyList.classList.toggle('open',histOpen);historyArrow.classList.toggle('open',histOpen);});
-historyClear.addEventListener('click',e=>{e.stopPropagation();historyData=[];renderHist();});
-lengthSlider.addEventListener('input',()=>{lengthValue.textContent=lengthSlider.value;generatePassword();});
-useNumbers.addEventListener('change',generatePassword);
-useSymbols.addEventListener('change',generatePassword);
-excludeAmbiguous.addEventListener('change',generatePassword);
-refreshBtn.addEventListener('click',()=>{passwordOutput.style.opacity='0';setTimeout(()=>{generatePassword();passwordOutput.style.opacity='1';},100);});
-copyPwdBtn.addEventListener('click',()=>{const pwd=passwordOutput.dataset.password;passwordOutput.classList.add('pulse');setTimeout(()=>passwordOutput.classList.remove('pulse'),300);navigator.clipboard.writeText(pwd).then(()=>{const o=copyPwdBtn.innerHTML;copyPwdBtn.innerHTML="✓ 已复制";copyPwdBtn.classList.add('copied');setTimeout(()=>{copyPwdBtn.innerHTML=o;copyPwdBtn.classList.remove('copied');},1500);});});
+function colPwd(pwd){
+    return pwd.split('').map(c=>{
+        if(/[A-Z]/.test(c)) return `<span class="char-upper">${c}</span>`;
+        if(/[0-9]/.test(c)) return `<span class="char-number">${c}</span>`;
+        if(/[^a-zA-Z0-9]/.test(c)) return `<span class="char-symbol">${c}</span>`;
+        return c;
+    }).join('');
+}
 
-// Theme
-function initTheme(){const s=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',s);themeToggle.textContent=s==='dark'?'☀️':'🌙';}
-themeToggle.addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('theme',n);themeToggle.textContent=n==='dark'?'☀️':'🌙';});
+function renderHist(){
+    historyCount.textContent = historyData.length ? `(${historyData.length})` : '';
+    if(!historyData.length){
+        historyList.innerHTML = '<div style="text-align:center; color:var(--text-secondary); padding:10px; font-size:13px">暂无记录</div>';
+        return;
+    }
+    historyList.innerHTML = historyData.map((it, i) => 
+        `<div class="pwd-history-item" data-idx="${i}" title="点击复制">
+            <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:10px">${colPwd(it.pwd)}</span>
+            <span style="font-size:11px; color:var(--text-secondary)">${fmtT(it.time)}</span>
+        </div>`
+    ).join('');
+}
 
-initTheme(); renderHist(); generatePassword();
+// Event Listeners
+historyList.addEventListener('click', e => {
+    const item = e.target.closest('.pwd-history-item');
+    if(!item) return;
+    const pwd = historyData[parseInt(item.dataset.idx)]?.pwd;
+    if(!pwd) return;
+    navigator.clipboard.writeText(pwd).then(() => showToast("历史密码已复制", "success"));
+});
+
+let histOpen = false;
+historyToggle.addEventListener('click', e => {
+    if(e.target.closest('#historyClear')) return;
+    histOpen = !histOpen;
+    historyList.classList.toggle('open', histOpen);
+    historyArrow.style.transform = histOpen ? 'rotate(180deg)' : 'rotate(0)';
+});
+
+historyClear.addEventListener('click', e => {
+    e.stopPropagation();
+    historyData = [];
+    renderHist();
+    showToast("历史记录已清空", "info");
+});
+
+lengthSlider.addEventListener('input', () => {
+    lengthValue.textContent = lengthSlider.value;
+    // 如果已经生成过密码，拖动滑块时可以实时更新，或改为点击生成。这里保留实时响应
+    if (passwordOutput.dataset.password) generatePassword();
+});
+[useNumbers, useSymbols, excludeAmbiguous].forEach(el => el.addEventListener('change', () => {
+    if (passwordOutput.dataset.password) generatePassword();
+}));
+
+refreshBtn.addEventListener('click', () => {
+    passwordOutput.style.opacity = '0.5';
+    setTimeout(() => {
+        generatePassword();
+        passwordOutput.style.opacity = '1';
+    }, 150);
+});
+
+copyPwdBtn.addEventListener('click', () => {
+    const pwd = passwordOutput.dataset.password;
+    if(!pwd) return showToast("请先点击生成密码", "error");
+    navigator.clipboard.writeText(pwd).then(() => {
+        copyPwdBtn.classList.add('copied');
+        copyPwdBtn.innerHTML = "✓ 已复制";
+        passwordOutput.classList.add('pulse');
+        setTimeout(() => {
+            copyPwdBtn.classList.remove('copied');
+            copyPwdBtn.innerHTML = "📋 复制密码";
+            passwordOutput.classList.remove('pulse');
+        }, 1500);
+    });
+});
+
+// Init
+renderHist(); 
+// 不再默认调用 generatePassword()，实现按需生成
+
 </script>
 </body>
 </html>
